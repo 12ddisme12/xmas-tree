@@ -498,6 +498,10 @@
         }
       }
     </script>
+    <style>
+      #wish-text { white-space: pre-line !important; max-width: 92vw; margin-inline: auto; text-align: center; }
+      @media (max-width: 600px) { #wish-text { font-size: 34px !important; letter-spacing: 3px !important; line-height: 1.5; } }
+    </style>
   </head>
 
   <body>
@@ -622,7 +626,7 @@
         photos: [],
       };
 
-      const NICK_JUDY_IMAGE = "./assets/nick.png";
+      const NICK_JUDY_IMAGE = drawCouple();
 
       const isMobile = window.innerWidth < 768;
       const CONFIG = {
@@ -1164,7 +1168,7 @@
 
         createDefaultPhotos();
 
-        if (DEFAULT_RESOURCES.model) loadModelFromUrl(DEFAULT_RESOURCES.model);
+        buildSanta();
 
         nickPoints = await buildNickJudyPoints(NICK_JUDY_IMAGE);
         if (nickPoints) {
@@ -2403,6 +2407,70 @@
 
         return randomPointInCone(xShift);
       }
+      function buildSanta() {
+        const santa = new THREE.Group();
+        const mat = (c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.25, roughness: 0.8 });
+        const red = mat(0xc0141c), white = mat(0xd8d8d8), skin = mat(0xe8a882), black = mat(0x151515), gold = mat(0xd9a520), brown = mat(0x8a5a2b);
+        const add = (geo, m, x, y, z, sx = 1, sy = 1, sz = 1, rz = 0) => {
+          const o = new THREE.Mesh(geo, m);
+          o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.rotation.z = rz;
+          santa.add(o);
+        };
+        const ball = (r) => new THREE.SphereGeometry(r, 24, 18);
+        const tube = (a, b, h) => new THREE.CylinderGeometry(a, b, h, 24);
+        for (const d of [-1, 1]) {
+          add(ball(0.75), black, d * 0.85, 0.4, 0.3, 1, 0.6, 1.4);
+          add(tube(0.55, 0.55, 1.4), red, d * 0.8, 1.3, 0);
+          add(tube(0.4, 0.55, 2.2), red, d * 2.0, 3.9, 0, 1, 1, 1, d * 0.6);
+          add(ball(0.48), white, d * 2.6, 3.0, 0, 1, 0.6, 1);
+          add(ball(0.45), black, d * 2.8, 2.6, 0);
+          add(ball(0.13), black, d * 0.4, 6.35, 1.05);
+          add(ball(0.42), white, d * 0.38, 5.68, 1.15, 1.3, 0.6, 0.8);
+        }
+        add(ball(2), red, 0, 3.4, 0, 1, 1.05, 0.9);
+        add(tube(2.02, 2.02, 0.45), black, 0, 2.9, 0, 1, 1, 0.91);
+        add(new THREE.BoxGeometry(0.75, 0.6, 0.2), gold, 0, 2.9, 1.85);
+        for (const y of [3.7, 4.4]) add(ball(0.18), white, 0, y, 1.82);
+        add(ball(1.15), skin, 0, 6.1, 0);
+        add(ball(1.05), white, 0, 5.15, 0.55, 1.1, 1, 0.7);
+        add(ball(0.24), mat(0xe06666), 0, 5.95, 1.25);
+        add(new THREE.ConeGeometry(1.2, 2.2, 24), red, 0.25, 7.9, 0, 1, 1, 1, -0.25);
+        add(tube(1.25, 1.25, 0.45), white, 0, 6.95, 0);
+        add(ball(0.42), white, 0.55, 9.0, 0);
+        add(ball(1.1), brown, -2.5, 1.0, -0.6, 1, 1.15, 1);
+        santa.scale.setScalar(10 / 9.4);
+        santa.position.y = -12;
+        customModelGroup.add(santa);
+        customModelGroup.visible = false;
+      }
+
+      // Cặp đôi người tuyết quàng chung một chiếc khăn
+      function drawCouple() {
+        const c = document.createElement("canvas");
+        c.width = 380; c.height = 320;
+        const g = c.getContext("2d");
+        const dot = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+        const line = (col, w, pts) => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(pts[0], pts[1]); g.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); g.stroke(); };
+        for (const [x, hat] of [[125, "#1d6b45"], [255, "#c0141c"]]) {
+          dot(x, 240, 68, "#eef4ff"); dot(x, 138, 48, "#ffffff");
+          dot(x - 16, 130, 6, "#222"); dot(x + 16, 130, 6, "#222");
+          dot(x, 144, 7, "#ff8c1a");
+          line("#222", 4, [x - 15, 158, x, 170, x + 15, 158]);
+          dot(x - 28, 150, 7, "#ffa0ac"); dot(x + 28, 150, 7, "#ffa0ac");
+          g.fillStyle = hat; g.beginPath(); g.moveTo(x - 45, 105); g.lineTo(x, 45); g.lineTo(x + 45, 105); g.fill();
+          line("#fff", 14, [x - 45, 105, x, 96, x + 45, 105]);
+          dot(x, 43, 12, "#fff");
+          dot(x, 220, 7, "#333"); dot(x, 250, 7, "#333");
+        }
+        line("#e0252f", 22, [80, 180, 190, 215, 300, 180]);
+        line("#e0252f", 20, [190, 198, 195, 230, 180, 265]);
+        line("#8a5a2b", 9, [62, 220, 40, 200, 25, 165]);
+        line("#8a5a2b", 9, [318, 220, 340, 200, 355, 165]);
+        g.fillStyle = "#ff4d6d"; g.beginPath(); g.moveTo(190, 62);
+        g.bezierCurveTo(140, 30, 165, -5, 190, 22); g.bezierCurveTo(215, -5, 240, 30, 190, 62); g.fill();
+        return c.toDataURL("image/png");
+      }
+
       async function buildNickJudyPoints(url) {
         try {
           const img = await loadImage(url);
@@ -2831,12 +2899,23 @@
 
         if (!domTypewriter.prepared) {
           domTypewriter.element.innerHTML = "";
+          let word = null;
           for (let i = 0; i < domTypewriter.text.length; i++) {
             const char = domTypewriter.text.charAt(i);
             const span = document.createElement("span");
             span.textContent = char;
             span.className = "char-hidden";
-            domTypewriter.element.appendChild(span);
+            if (char === " " || char === "\n") {
+              word = null;
+              domTypewriter.element.appendChild(document.createTextNode(char));
+              continue;
+            }
+            if (!word) {
+              word = document.createElement("span");
+              word.style.cssText = "display:inline-block;white-space:nowrap";
+              domTypewriter.element.appendChild(word);
+            }
+            word.appendChild(span);
           }
           domTypewriter.prepared = true;
           domTypewriter.lastTime = Date.now();
@@ -2846,7 +2925,7 @@
         const now = Date.now();
         if (now - domTypewriter.lastTime > domTypewriter.interval) {
           domTypewriter.lastTime = now;
-          const spans = domTypewriter.element.children;
+          const spans = domTypewriter.element.querySelectorAll("span > span");
 
           if (domTypewriter.index < spans.length) {
             const span = spans[domTypewriter.index];
